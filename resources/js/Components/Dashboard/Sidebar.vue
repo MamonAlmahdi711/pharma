@@ -3,7 +3,7 @@
     <aside
         :class="[
       'min-h-screen bg-white dark:bg-gray-800 transition-all duration-300 relative left-0',
-      collapsed ? 'w-16' : 'w-64',
+      collapsed ? 'w-16' : 'w-52',
     ]"
     >
         <nav class="mt-4">
@@ -12,20 +12,20 @@
                     v-for="(item, index) in menuItems"
                     :key="item.text"
                     class="relative group"
-                    @mouseover="showTooltip(index)"
                     @mouseleave="hideTooltip(index)"
+                    @mouseover="showTooltip(index)"
                 >
                     <Link
-                        :aria-label="item.text"
-                        :href="item.link"
-                        :active="route().current(item.link.split('/').pop())"
-                        class="flex items-center p-3 rounded-lg transition-all hover:text-white"
-                        :class="[
-              'hover:bg-gray-800 dark:hover:bg-gray-700',
-              'active:hover:bg-gray-800 active:text-white',
-              { 'justify-center': collapsed },
-            ]"
                         ref="tooltipTriggers"
+                        :active="route().current(item.link.split('/').pop())"
+                        :aria-label="item.text"
+                        :class="[
+                          'hover:text-white hover:bg-gray-800 dark:hover:bg-gray-700',
+                          'active:hover:bg-gray-800 active:text-white',
+                          { 'justify-center': collapsed },
+                        ]"
+                        :href="item.link"
+                        class="flex items-center p-3 rounded-lg transition-all hover:text-white"
                     >
                         <component
                             :is="item.icon"
@@ -37,15 +37,15 @@
                             v-if="!collapsed"
                             class="mr-3 text-gray-700 dark:text-gray-300 hover:text-white"
                         >
-              {{ item.text }}
-            </span>
+                          {{ item.text }}
+                        </span>
 
                         <!-- تلميح عند التصغير -->
                         <div
                             v-if="collapsed && item.tooltipVisible"
                             ref="tooltips"
-                            class="tooltip origin-top-right absolute z-10 py-1.5 px-3 bg-gray-800 text-white rounded-lg transition-opacity duration-200"
                             :style="tooltipStyles[index]"
+                            class="tooltip origin-top-right absolute z-10 py-1.5 px-3 bg-gray-800 text-white rounded-lg transition-opacity duration-200"
                         >
                             {{ item.text }}
                         </div>
@@ -57,15 +57,10 @@
 </template>
 
 <script setup>
-import { Link } from "@inertiajs/vue3";
-import {
-    ref,
-    nextTick,
-} from "vue";
-import { computePosition } from "@floating-ui/core";
-import {
-    HomeIcon,
-} from "@heroicons/vue/24/outline";
+import {Link} from "@inertiajs/vue3";
+import {nextTick, ref,} from "vue";
+import {computePosition} from "@floating-ui/core";
+import {BoltIcon, HomeIcon,} from "@heroicons/vue/24/outline";
 
 const props = defineProps({
     collapsed: Boolean,
@@ -78,7 +73,8 @@ const tooltips = ref([]);
 const tooltipStyles = ref({});
 
 const menuItems = ref([
-    { text: "الرئيسية", link: "/dashboard", icon: HomeIcon },
+    {text: "الرئيسية", link: "/dashboard", icon: HomeIcon},
+    {text: "الأدوية", link: "/medicines", icon: BoltIcon},
 ]);
 
 // إضافة معرف (id) لكل عنصر لسهولة التتبع
@@ -96,7 +92,7 @@ const showTooltip = (index) => {
         computePosition(tooltipTriggers.value[index], tooltips.value[index], {
             placement: document.dir === "rtl" ? "left-start" : "right-start",
             strategy: "fixed",
-        }).then(({ x, y }) => {
+        }).then(({x, y}) => {
             Object.assign(tooltips.value[index].style, {
                 left: `${x}px`,
                 top: `${y}px`,

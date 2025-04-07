@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreMedicineRequest;
+use App\Http\Requests\UpdateMedicineRequest;
 use App\Models\Medicine;
+use App\Models\MedicineCategory;
+use App\Models\MedicineUnit;
 use Illuminate\Http\Request;
 use Inertia\Inertia; // لا ننسى استيراد Inertia
 
@@ -13,9 +17,15 @@ class MedicineController extends Controller
      */
     public function index()
     {
-        // هنا سنكتب كود جلب الأدوية وعرضها لاحقاً
-        // مثال مبدئي:
-        $medicines = Medicine::latest()->paginate(10); // جلب آخر الأدوية مع تقسيم الصفحات
+        $medicines = Medicine::with(['category', 'unit']) // تحميل العلاقات
+        // --- إضافة حساب مجموع المخزون ---
+        ->withSum('stockItems', 'quantity')
+            // ----------------------------------
+            ->latest()
+            ->paginate(10);
+
+        // سيتم الآن إضافة حقل افتراضي باسم stock_items_sum_quantity لكل دواء
+
         return Inertia::render('Medicines/Index', [
             'medicines' => $medicines,
         ]);
@@ -26,38 +36,41 @@ class MedicineController extends Controller
      */
     public function create()
     {
-        // سيعرض الفورم الخاص بإنشاء دواء جديد
-        return Inertia::render('Medicines/Create');
+        // --- جلب البيانات للقوائم المنسدلة ---
+        $categories = MedicineCategory::orderBy('name')->get(['id', 'name']); // جلب ID والاسم فقط
+        $units = MedicineUnit::orderBy('name')->get(['id', 'name']);
+        // ----------------------------------
+
+        return Inertia::render('Medicines/Create', [
+            // --- تمرير البيانات إلى Vue ---
+            'categories' => $categories,
+            'units' => $units,
+            // -------------------------
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreMedicineRequest $request)
     {
-        // هنا سنكتب كود التحقق من البيانات وحفظ الدواء الجديد
-        $validatedData = $request->validate([
-            'trade_name' => 'required|string|max:255',
-            'scientific_name' => 'nullable|string|max:255',
-            'manufacturer' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'requires_prescription' => 'required|boolean',
-        ], [
-            'trade_name.required' => 'يرجى ادخال الاسم التجاري للدواء.',
-        ]);
+        // الحصول على البيانات التي تم التحقق منها فقط
+        $validatedData = $request->validated();
 
         Medicine::create($validatedData);
 
-        return redirect()->route('medicines.index')->with('success', 'تمت إضافة الدواء بنجاح.'); // إعادة التوجيه لصفحة القائمة مع رسالة نجاح
+        return redirect()->route('medicines.index')->with('success', 'تمت إضافة الدواء بنجاح.');
     }
-
     /**
      * Display the specified resource.
-     * (قد لا نحتاج صفحة عرض منفصلة لكل دواء في البداية)
      */
     public function show(Medicine $medicine)
     {
-        //
+        // قد نحتاج لهذه الصفحة لاحقاً لعرض تفاصيل الدواء والمخزون
+        $medicine->load(['category', 'unit', 'stockItems.warehouse']); // تحميل كل العلاقات اللازمة
+        return Inertia::render('Medicines/Show', [ // اسم مقترح للصفحة
+            'medicine' => $medicine
+        ]);
     }
 
     /**
@@ -65,25 +78,27 @@ class MedicineController extends Controller
      */
     public function edit(Medicine $medicine)
     {
-        // سيعرض الفورم الخاص بتعديل بيانات الدواء
+        // --- جلب البيانات للقوائم المنسدلة ---
+        $categories = MedicineCategory::orderBy('name')->get(['id', 'name']);
+        $units = MedicineUnit::orderBy('name')->get(['id', 'name']);
+        // ----------------------------------
+
         return Inertia::render('Medicines/Edit', [
-            'medicine' => $medicine // نمرر بيانات الدواء الحالي للفورم
+            'medicine' => $medicine, // بيانات الدواء الحالي
+            // --- تمرير البيانات الإضافية إلى Vue ---
+            'categories' => $categories,
+            'units' => $units,
+            // -----------------------------------
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Medicine $medicine)
+    public function update(UpdateMedicineRequest $request, Medicine $medicine) // <-- التغيير هنا
     {
-        // هنا سنكتب كود التحقق من البيانات وتحديث الدواء الحالي
-        $validatedData = $request->validate([
-            'trade_name' => 'required|string|max:255',
-            'scientific_name' => 'nullable|string|max:255',
-            'manufacturer' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'requires_prescription' => 'required|boolean',
-        ]);
+        // التحقق من الصحة يتم الآن تلقائياً بواسطة UpdateMedicineRequest
+        $validatedData = $request->validated();
 
         $medicine->update($validatedData);
 
@@ -95,8 +110,18 @@ class MedicineController extends Controller
      */
     public function destroy(Medicine $medicine)
     {
-        // هنا سنكتب كود حذف الدواء
-        $medicine->delete();
-        return redirect()->route('medicines.index')->with('success', 'تم حذف الدواء بنجاح.');
+        // يجب إضافة منطق هنا للتحقق مما إذا كان يمكن حذف الدواء
+        // مثلاً، هل لديه مخزون حالي؟ هل هو مرتبط بفواتير؟
+        // إذا كان هناك مخزون، قد يكون من الأفضل تغيير حالته إلى غير نشط (is_active = false)
+        // بدلاً من الحذف الفعلي لتجنب المشاكل في التقارير القديمة.
+
+        // مثال بسيط للحذف الآن:
+        try {
+            $medicine->delete();
+            return redirect()->route('medicines.index')->with('success', 'تم حذف الدواء بنجاح.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            // التعامل مع خطأ الحذف (قد يكون بسبب قيود المفتاح الأجنبي إذا كان الدواء مستخدماً في مكان آخر)
+            return redirect()->back()->withErrors(['general' => 'لا يمكن حذف هذا الدواء لأنه مستخدم في سجلات أخرى. يمكنك جعله غير نشط بدلاً من ذلك.']);
+        }
     }
 }

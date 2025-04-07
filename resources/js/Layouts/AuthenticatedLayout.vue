@@ -7,21 +7,23 @@ const isSidebarCollapsed = useLocalStorage('sidebar-collapsed', false);
 </script>
 
 <template>
-    <div class="min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
-        <!-- Navbar (أعلى الصفحة) -->
-        <Navbar @toggle-sidebar="isSidebarCollapsed = !isSidebarCollapsed" />
+    <div dir="rtl" class="flex flex-col h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+        <!-- شريط العلوى -->
+        <Navbar
+            :user="{ name: 'أحمد', avatar: 'https://via.placeholder.com/40' }"
+            @toggle-sidebar="isSidebarCollapsed = !isSidebarCollapsed"
+        />
 
-        <!-- Container الرئيسي (الشريط الجانبي + مساحة المحتوى) -->
-        <div class="flex h-full">
-            <!-- الشريط الجانبي -->
-            <Sidebar
-                :collapsed="isSidebarCollapsed"
-                @toggle-collapse="isSidebarCollapsed = !isSidebarCollapsed"
-            />
+        <!-- المحتوى الرئيسي -->
+        <div class="flex flex-1 overflow-hidden">
+            <!-- القائمة الجانبية -->
+            <Sidebar :collapsed="isSidebarCollapsed" @toggle-collapse="isSidebarCollapsed = !isSidebarCollapsed" />
 
-            <!-- مساحة المحتوى الرئيسي -->
+            <!-- المحتوى الرئيسي -->
             <main class="flex-1 p-6 overflow-y-auto">
-                <slot />
+                <div class="">
+                    <slot />
+                </div>
             </main>
         </div>
     </div>

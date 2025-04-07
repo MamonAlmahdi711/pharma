@@ -60,7 +60,11 @@
 import {Link} from "@inertiajs/vue3";
 import {nextTick, ref,} from "vue";
 import {computePosition} from "@floating-ui/core";
-import {BoltIcon, HomeIcon,} from "@heroicons/vue/24/outline";
+import {
+    BoltIcon,
+    HomeIcon,
+    UserGroupIcon
+} from "@heroicons/vue/24/outline";
 
 const props = defineProps({
     collapsed: Boolean,
@@ -74,6 +78,7 @@ const tooltipStyles = ref({});
 
 const menuItems = ref([
     {text: "الرئيسية", link: "/dashboard", icon: HomeIcon},
+    {text: "الموردين", link: "/suppliers", icon: UserGroupIcon},
     {text: "الأدوية", link: "/medicines", icon: BoltIcon},
 ]);
 

@@ -49,7 +49,7 @@ const deleteMedicine = (medicineId) => {
                         text: errors,
                         showConfirmButton: false,
                         timerProgressBar: true,
-                        timer: 1500
+                        timer: 3500
                     })
                 }
             });

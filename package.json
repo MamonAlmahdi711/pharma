@@ -20,6 +20,7 @@
     "dependencies": {
         "@floating-ui/core": "^1.6.9",
         "@heroicons/vue": "^2.2.0",
-        "@vueuse/core": "^13.0.0"
+        "@vueuse/core": "^13.0.0",
+        "sweetalert2": "^11.17.2"
     }
 }

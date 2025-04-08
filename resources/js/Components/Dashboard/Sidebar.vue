@@ -61,9 +61,10 @@ import {Link} from "@inertiajs/vue3";
 import {nextTick, ref,} from "vue";
 import {computePosition} from "@floating-ui/core";
 import {
-    BoltIcon,
+    ArchiveBoxIcon,
     HomeIcon,
-    UserGroupIcon
+    UserGroupIcon,
+    BanknotesIcon
 } from "@heroicons/vue/24/outline";
 
 const props = defineProps({
@@ -79,7 +80,8 @@ const tooltipStyles = ref({});
 const menuItems = ref([
     {text: "الرئيسية", link: "/dashboard", icon: HomeIcon},
     {text: "الموردين", link: "/suppliers", icon: UserGroupIcon},
-    {text: "الأدوية", link: "/medicines", icon: BoltIcon},
+    {text: "الأدوية", link: "/medicines", icon: ArchiveBoxIcon},
+    {text: "المشتريات", link: "/stock-entries", icon: BanknotesIcon},
 ]);
 
 // إضافة معرف (id) لكل عنصر لسهولة التتبع

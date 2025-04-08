@@ -10,7 +10,6 @@ const isSidebarCollapsed = useLocalStorage('sidebar-collapsed', false);
     <div dir="rtl" class="flex flex-col h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
         <!-- شريط العلوى -->
         <Navbar
-            :user="{ name: 'أحمد', avatar: 'https://via.placeholder.com/40' }"
             @toggle-sidebar="isSidebarCollapsed = !isSidebarCollapsed"
         />
 
@@ -21,7 +20,7 @@ const isSidebarCollapsed = useLocalStorage('sidebar-collapsed', false);
 
             <!-- المحتوى الرئيسي -->
             <main class="flex-1 p-6 overflow-y-auto">
-                <div class="">
+                <div>
                     <slot />
                 </div>
             </main>

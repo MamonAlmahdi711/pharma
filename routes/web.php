@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('suppliers', App\Http\Controllers\SupplierController::class);
     Route::resource('medicines', MedicineController::class);
     Route::resource('stock-entries', App\Http\Controllers\StockEntryController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('warehouses', App\Http\Controllers\WarehouseController::class);
 });
 
 require __DIR__.'/auth.php';

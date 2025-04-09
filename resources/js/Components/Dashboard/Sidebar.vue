@@ -84,6 +84,7 @@ const menuItems = ref([
     {text: "الأدوية", link: "/medicines", icon: ArchiveBoxIcon},
     {text: "المشتريات", link: "/stock-entries", icon: BanknotesIcon},
     {text: "المخازن", link: "/warehouses", icon: BuildingLibraryIcon},
+    {text: "المبيعات", link: "/sales-invoices", icon: BanknotesIcon}
 ]);
 
 // إضافة معرف (id) لكل عنصر لسهولة التتبع

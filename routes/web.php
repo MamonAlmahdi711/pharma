@@ -39,6 +39,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('medicines', MedicineController::class);
     Route::resource('stock-entries', App\Http\Controllers\StockEntryController::class)->only(['index', 'create', 'store', 'show']);
     Route::resource('warehouses', App\Http\Controllers\WarehouseController::class);
+    Route::resource('customers', App\Http\Controllers\CustomerController::class);
     Route::resource('sales-invoices', App\Http\Controllers\SalesInvoiceController::class)->only(['index', 'create', 'store', 'show']);
     Route::resource('sales-returns', App\Http\Controllers\SalesReturnController::class)->only(['index', 'create', 'store', 'show']);
 

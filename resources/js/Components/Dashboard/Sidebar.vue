@@ -65,7 +65,9 @@ import {
     HomeIcon,
     UserGroupIcon,
     BanknotesIcon,
-    BuildingLibraryIcon
+    BuildingLibraryIcon,
+    ArrowUturnLeftIcon,
+    UsersIcon
 } from "@heroicons/vue/24/outline";
 
 const props = defineProps({
@@ -84,7 +86,9 @@ const menuItems = ref([
     {text: "الأدوية", link: "/medicines", icon: ArchiveBoxIcon},
     {text: "المشتريات", link: "/stock-entries", icon: BanknotesIcon},
     {text: "المخازن", link: "/warehouses", icon: BuildingLibraryIcon},
-    {text: "المبيعات", link: "/sales-invoices", icon: BanknotesIcon}
+    {text: "العملاء", link: "/customers", icon: UsersIcon},
+    {text: "المبيعات", link: "/sales-invoices", icon: BanknotesIcon},
+    {text: "المرتجعات", link: "/sales-returns", icon: ArrowUturnLeftIcon},
 ]);
 
 // إضافة معرف (id) لكل عنصر لسهولة التتبع

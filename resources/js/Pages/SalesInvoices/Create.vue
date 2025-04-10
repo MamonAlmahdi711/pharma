@@ -17,7 +17,7 @@ import "vue-select/dist/vue-select.css";
 // --- استقبال البيانات من المتحكم ---
 const props = defineProps({
   warehouses: Array,
-  // customers: Array, // لاحقاً
+  customers: Array, // لاحقاً
   medicinesForSelect: Array, // قائمة الأدوية الأولية للاختيار
   errors: Object,
 });
@@ -99,10 +99,6 @@ const submit = () => {
       <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
           <div class="p-6 bg-white border-b border-gray-200">
-            <div v-if="form.errors.general" class="mb-4 p-4 bg-red-100 text-red-700 border border-red-300 rounded">
-              {{ form.errors.general }}
-            </div>
-
             <form @submit.prevent="submit">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 pb-6 border-b">
                 <div>
@@ -123,10 +119,12 @@ const submit = () => {
                 </div>
 
                 <div>
-                  <InputLabel for="customer_id" value="العميل" />
-                  <select id="customer_id" v-model="form.customer_id" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" :class="{ 'border-red-500': form.errors.customer_id }">
-                    <option :value="null">-- بيع نقدي / اختر العميل --</option>
-                  </select>
+                  <InputLabel class="inline" for="customer_id" value="العميل " />
+                  <Link :href="route('customers.create')" class="inline underline text-sm text-gray-600 hover:text-gray-900">إضافة عميل جديد</Link>
+                  <v-select dir="rtl" placeholder="-- اختر العميل --" id="supplier_id" class="mt-1" v-model="form.customer_id" :options="customers" :reduce="customer => customer.id" label="name" :class="{ 'border-red-500': form.errors.customer_id }" />
+<!--                  <select id="customer_id" v-model="form.customer_id" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" :class="{ 'border-red-500': form.errors.customer_id }">-->
+<!--                    <option :value="null">&#45;&#45; بيع نقدي / اختر العميل &#45;&#45;</option>-->
+<!--                  </select>-->
                   <InputError class="mt-2" :message="form.errors.customer_id" />
                 </div>
 
@@ -207,6 +205,9 @@ const submit = () => {
                 <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing || form.items.length === 0">
                   إنشاء الفاتورة
                 </PrimaryButton>
+              </div>
+              <div v-if="form.errors.general" class="mt-4 p-4 bg-red-100 text-red-700 border border-red-300 rounded">
+                {{ form.errors.general }}
               </div>
             </form>
           </div>

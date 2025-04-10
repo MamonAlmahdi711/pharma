@@ -20,7 +20,7 @@ class SalesInvoice extends Model {
     ];
 
     // العلاقات
-    // public function customer(): BelongsTo { return $this->belongsTo(Customer::class); } // عند إنشاء نموذج Customer
+     public function customer(): BelongsTo { return $this->belongsTo(Customer::class); } // عند إنشاء نموذج Customer
     public function warehouse(): BelongsTo { return $this->belongsTo(Warehouse::class); }
     public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
     public function items(): HasMany { return $this->hasMany(SalesInvoiceItem::class); }

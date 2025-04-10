@@ -215,8 +215,9 @@ const formatCurrency = (amount) => { if (amount === null || amount === undefined
                     <strong class="mr-1">{{ loadedInvoiceData.invoice.invoice_number }}</strong>
                     ({{ formatDate(loadedInvoiceData.invoice.invoice_date) }})
                   </div>
-                  <div class="text-sm"><strong class="text-gray-600">العميل:</strong> {{ loadedInvoiceData.invoice.customer_name ?? 'بيع نقدي' }}</div>
-
+                  <div class="text-sm">
+                    <strong class="text-gray-600">العميل:</strong>
+                    {{ loadedInvoiceData.invoice.customer_name ?? 'بيع نقدي' }} </div>
                   <div>
                     <InputLabel for="return_date" value="تاريخ الإرجاع *" />
                     <TextInput id="return_date" v-model="form.return_date" type="date" class="mt-1 block w-full text-sm" :class="{ 'border-red-500': form.errors.return_date }" />

@@ -17,7 +17,7 @@ class SalesReturn extends Model {
 
     // العلاقات
     public function original_sales_invoice(): BelongsTo { return $this->belongsTo(SalesInvoice::class, 'original_sales_invoice_id'); }
-    // public function customer(): BelongsTo { return $this->belongsTo(Customer::class); }
+    public function customer(): BelongsTo { return $this->belongsTo(Customer::class); }
     public function warehouse(): BelongsTo { return $this->belongsTo(Warehouse::class); }
     public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
     public function items(): HasMany { return $this->hasMany(SalesReturnItem::class); }

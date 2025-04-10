@@ -8,7 +8,7 @@ use App\Models\SalesInvoice;
 use App\Models\SalesInvoiceItem;
 use App\Models\MedicineStockItem;
 use App\Models\Warehouse;
-// use App\Models\Customer;
+ use App\Models\Customer;
 use App\Http\Requests\StoreSalesReturnRequest; // <-- استخدام Form Request
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,10 +25,10 @@ class SalesReturnController extends Controller
     {
         $salesReturns = SalesReturn::with([
             'original_sales_invoice' => function ($query) {
-                // $query->with('customer'); // قم بتفعيل هذا السطر عند إنشاء وحدة العملاء والعلاقة
+                 $query->with('customer'); // قم بتفعيل هذا السطر عند إنشاء وحدة العملاء والعلاقة
             },
             'warehouse',
-            /*'customer',*/ // يمكنك تحميل العميل مباشرة للمرتجع إذا كان الحقل مستقلاً
+            'customer', // يمكنك تحميل العميل مباشرة للمرتجع إذا كان الحقل مستقلاً
             'creator'
         ])
             ->latest('return_date')
@@ -45,12 +45,12 @@ class SalesReturnController extends Controller
     public function create()
     {
         $warehouses = Warehouse::where('is_active', true)->orderBy('name')->get(['id', 'name']);
-        // $customers = Customer::orderBy('name')->get(['id', 'name']);
+         $customers = Customer::orderBy('name')->get(['id', 'name']);
 
         // لا نمرر الفواتير أو البنود هنا، سيتم جلبها عبر API أو عند البحث في الواجهة
         return Inertia::render('SalesReturns/Create', [
             'warehouses' => $warehouses,
-            // 'customers' => $customers,
+             'customers' => $customers,
         ]);
     }
 
@@ -136,7 +136,7 @@ class SalesReturnController extends Controller
     public function show(SalesReturn $salesReturn)
     {
         $salesReturn->load([
-            'original_sales_invoice', 'warehouse', /*'customer',*/ 'creator',
+            'original_sales_invoice', 'warehouse', 'customer', 'creator',
             'items.medicine', // بيانات الدواء للبند المرتجع
             'items.medicine_stock_item', // بيانات دفعة المخزون التي تمت الإعادة إليها
             'items.original_sales_invoice_item' // بيانات بند الفاتورة الأصلي (اختياري)
@@ -157,7 +157,9 @@ class SalesReturnController extends Controller
     public function getInvoiceItemsForReturnByNumber(string $invoice_number)
     {
         // البحث عن الفاتورة باستخدام رقمها الفريد
-        $salesInvoice = SalesInvoice::where('invoice_number', $invoice_number)->first(); // استخدام first() بدلاً من firstOrFail() للتحكم برسالة الخطأ
+        $salesInvoice = SalesInvoice::where('invoice_number', $invoice_number)
+            ->with('customer')
+            ->first(); // استخدام first() بدلاً من firstOrFail() للتحكم برسالة الخطأ
 
         // التحقق إذا تم العثور على الفاتورة
         if (!$salesInvoice) {
@@ -191,7 +193,7 @@ class SalesReturnController extends Controller
                 'invoice_number' => $salesInvoice->invoice_number,
                 'invoice_date' => $salesInvoice->invoice_date->toDateString(),
                 'customer_id' => $salesInvoice->customer_id,
-                // 'customer_name' => $salesInvoice->customer?->name, // لاحقاً
+                'customer_name' => $salesInvoice->customer?->name, // لاحقاً
                 'warehouse_id' => $salesInvoice->warehouse_id,
             ],
             'items' => $items,

@@ -7,7 +7,7 @@ use App\Models\SalesInvoiceItem;
 use App\Models\Medicine;
 use App\Models\Warehouse;
 use App\Models\MedicineStockItem;
-// use App\Models\Customer; // لاحقاً
+ use App\Models\Customer; // لاحقاً
 use App\Http\Requests\StoreSalesInvoiceRequest;
 // use App\Http\Requests\UpdateSalesInvoiceRequest; // التعديل معقد
 use Illuminate\Http\Request;
@@ -23,7 +23,7 @@ class SalesInvoiceController extends Controller
      */
     public function index()
     {
-        $salesInvoices = SalesInvoice::with(['warehouse', /*'customer',*/ 'creator'])
+        $salesInvoices = SalesInvoice::with(['warehouse', 'customer', 'creator'])
             ->latest('invoice_date')
             ->paginate(15);
         return Inertia::render('SalesInvoices/Index', [
@@ -37,7 +37,7 @@ class SalesInvoiceController extends Controller
     public function create()
     {
         $warehouses = Warehouse::where('is_active', true)->orderBy('name')->get(['id', 'name']);
-        // $customers = Customer::orderBy('name')->get(['id', 'name']); // لاحقاً
+         $customers = Customer::orderBy('name')->get(['id', 'name']); // لاحقاً
 
         // --- جلب الأدوية المتاحة للبيع ---
         // جلب الأدوية التي لديها رصيد متاح (> 0) في أي من المخازن النشطة
@@ -51,7 +51,7 @@ class SalesInvoiceController extends Controller
 
         return Inertia::render('SalesInvoices/Create', [
             'warehouses' => $warehouses,
-            // 'customers' => $customers,
+            'customers' => $customers,
             'medicinesForSelect' => $medicines, // قائمة أولية للاختيار
         ]);
     }
@@ -77,6 +77,7 @@ class SalesInvoiceController extends Controller
             // 1. المرور على البنود للتحقق من المخزون وحساب التكاليف (قبل إنشاء الفاتورة الرئيسية)
             foreach ($invoiceItemsData as $index => $itemData) {
                 $medicineId = $itemData['medicine_id'];
+                $medicineName = Medicine::find($medicineId)->trade_name;
                 $requestedQuantity = $itemData['quantity'];
                 $quantityFulfilled = 0;
                 $itemSubtotal = 0;
@@ -90,7 +91,7 @@ class SalesInvoiceController extends Controller
 
                 if ($availableStockItems->sum('quantity') < $requestedQuantity) {
                     // كمية غير كافية في المخزون
-                    throw new Exception("الكمية المطلوبة للدواء (ID: {$medicineId}) غير متوفرة في المخزن المحدد. المتوفر: " . $availableStockItems->sum('quantity'));
+                    throw new Exception(  " الكمية المطلوبة للدواء (  {$medicineName}) غير متوفرة في المخزن المحدد. المتوفر: " . $availableStockItems->sum('quantity'));
                 }
 
                 // المرور على دفعات المخزون المتاحة حسب الأقدم انتهاءً
@@ -184,7 +185,7 @@ class SalesInvoiceController extends Controller
         // تحميل العلاقات اللازمة لعرض التفاصيل
         $salesInvoice->load([
             'warehouse',
-            // 'customer', // لاحقاً
+            'customer', // لاحقاً
             'creator',
             'items.medicine', // بيانات الدواء لكل بند
             'items.medicineStockItem' // بيانات دفعة المخزون لكل بند (للحصول على التشغيلة/الانتهاء إذا أردت)

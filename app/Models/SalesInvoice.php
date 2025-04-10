@@ -25,6 +25,9 @@ class SalesInvoice extends Model {
     public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
     public function items(): HasMany { return $this->hasMany(SalesInvoiceItem::class); }
 
+
+
+
     // يمكن إضافة دالة لتوليد رقم الفاتورة هنا إذا أردت
     protected static function boot() {
         parent::boot();

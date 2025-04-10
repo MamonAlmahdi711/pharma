@@ -40,7 +40,14 @@ Route::middleware('auth')->group(function () {
     Route::resource('stock-entries', App\Http\Controllers\StockEntryController::class)->only(['index', 'create', 'store', 'show']);
     Route::resource('warehouses', App\Http\Controllers\WarehouseController::class);
     Route::resource('sales-invoices', App\Http\Controllers\SalesInvoiceController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('sales-returns', App\Http\Controllers\SalesReturnController::class)->only(['index', 'create', 'store', 'show']);
 
 });
+
+// مسار API لجلب بنود الفاتورة الأصلية للإرجاع
+Route::get('/api/sales-invoices-by-number/{invoice_number}/items-for-return', [App\Http\Controllers\SalesReturnController::class, 'getInvoiceItemsForReturnByNumber']) // <-- تغيير اسم الدالة والمعلمة
+->name('api.sales-invoices.items-for-return-by-number') // <-- تغيير اسم المسار
+->where('invoice_number', '[a-zA-Z0-9\-]+') // <-- قيد للتأكد أن الرقم يحتوي على أحرف وأرقام وشرطة فقط
+->middleware('auth'); // تأكد من حماية الـ API
 
 require __DIR__.'/auth.php';

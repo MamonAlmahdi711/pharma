@@ -2,6 +2,7 @@
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SalesInvoiceItem extends Model {
     use HasFactory;
@@ -19,4 +20,6 @@ class SalesInvoiceItem extends Model {
     public function salesInvoice(): BelongsTo { return $this->belongsTo(SalesInvoice::class); }
     public function medicine(): BelongsTo { return $this->belongsTo(Medicine::class); }
     public function medicineStockItem(): BelongsTo { return $this->belongsTo(MedicineStockItem::class); } // <-- العلاقة المهمة
+
+    public function salesReturnItems(): HasMany { return $this->hasMany(SalesReturnItem::class); }
 }

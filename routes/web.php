@@ -43,6 +43,20 @@ Route::middleware('auth')->group(function () {
     Route::resource('sales-invoices', App\Http\Controllers\SalesInvoiceController::class)->only(['index', 'create', 'store', 'show']);
     Route::resource('sales-returns', App\Http\Controllers\SalesReturnController::class)->only(['index', 'create', 'store', 'show']);
 
+    // --- مسارات التقارير ---
+    Route::get('/reports/inventory/current-stock', [App\Http\Controllers\ReportController::class, 'currentStock'])
+        ->name('reports.inventory.current-stock');
+    Route::get('/reports/inventory/low-stock', [App\Http\Controllers\ReportController::class, 'lowStock'])
+        ->name('reports.inventory.low-stock');
+    Route::get('/reports/inventory/near-expiry', [App\Http\Controllers\ReportController::class, 'nearExpiryStock'])
+        ->name('reports.inventory.near-expiry');
+    Route::get('/reports/inventory/expired', [App\Http\Controllers\ReportController::class, 'expiredStock'])
+        ->name('reports.inventory.expired');
+    Route::get('/reports/inventory/stock-ledger', [App\Http\Controllers\ReportController::class, 'stockLedger'])
+        ->name('reports.inventory.stock-ledger');
+    Route::get('/reports/sales/summary-by-medicine', [App\Http\Controllers\ReportController::class, 'salesSummaryByMedicine'])
+        ->name('reports.sales.summary-by-medicine');
+    // --- نهاية مسارات تقارير ---
 });
 
 // مسار API لجلب بنود الفاتورة الأصلية للإرجاع

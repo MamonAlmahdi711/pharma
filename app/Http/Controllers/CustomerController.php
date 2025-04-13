@@ -14,6 +14,7 @@ class CustomerController extends Controller
 {
     public function index()
     {
+        $this->authorize('view customers');
         // يمكنك إضافة بحث هنا لاحقاً
         $customers = Customer::latest()->paginate(15);
         return Inertia::render('Customers/Index', [
@@ -23,11 +24,13 @@ class CustomerController extends Controller
 
     public function create()
     {
+        $this->authorize('create customers');
         return Inertia::render('Customers/Create');
     }
 
     public function store(StoreCustomerRequest $request)
     {
+        $this->authorize('create customers');
         $validatedData = $request->validated();
         $validatedData['created_by'] = Auth::id(); // إضافة من أنشأ العميل
         Customer::create($validatedData);
@@ -36,11 +39,13 @@ class CustomerController extends Controller
 
     public function show(Customer $customer)
     {
+        $this->authorize('view customers');
         return redirect()->route('customers.edit', $customer); // التوجيه للتعديل مباشرة
     }
 
     public function edit(Customer $customer)
     {
+        $this->authorize('edit customers');
         return Inertia::render('Customers/Edit', [
             'customer' => $customer,
         ]);
@@ -48,6 +53,7 @@ class CustomerController extends Controller
 
     public function update(UpdateCustomerRequest $request, Customer $customer)
     {
+        $this->authorize('edit customers');
         // التحقق قبل التعطيل (اختياري)
         // if (!$request->boolean('is_active') && ($customer->salesInvoices()->exists() || $customer->salesReturns()->exists())) {
         //     Log::warning("Attempting to deactivate Customer ID {$customer->id} who has sales/returns.");
@@ -58,6 +64,7 @@ class CustomerController extends Controller
 
     public function destroy(Customer $customer)
     {
+        $this->authorize('delete customers');
         // --- التحقق من وجود فواتير أو مرتجعات مرتبطة ---
         if ($customer->salesInvoices()->exists() || $customer->salesReturns()->exists()) {
             Log::warning("Attempted to delete Customer ID: {$customer->id} who has associated sales or returns.");

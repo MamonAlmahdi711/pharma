@@ -15,6 +15,7 @@ class SupplierController extends Controller
      */
     public function index()
     {
+        $this->authorize('view suppliers');
         $suppliers = Supplier::latest()->paginate(15); // زيادة عدد العناصر في الصفحة
         return Inertia::render('Suppliers/Index', [
             'suppliers' => $suppliers,
@@ -26,6 +27,7 @@ class SupplierController extends Controller
      */
     public function create()
     {
+        $this->authorize('create suppliers');
         return Inertia::render('Suppliers/Create');
     }
 
@@ -34,6 +36,7 @@ class SupplierController extends Controller
      */
     public function store(StoreSupplierRequest $request)
     {
+        $this->authorize('create suppliers');
         Supplier::create($request->validated());
         return redirect()->route('suppliers.index')->with('success', 'تمت إضافة المورد بنجاح.');
     }
@@ -44,6 +47,7 @@ class SupplierController extends Controller
      */
     public function show(Supplier $supplier)
     {
+        $this->authorize('view suppliers');
         // return Inertia::render('Suppliers/Show', ['supplier' => $supplier]);
         return redirect()->route('suppliers.edit', $supplier); // أو التوجيه لصفحة التعديل مباشرة
     }
@@ -53,6 +57,7 @@ class SupplierController extends Controller
      */
     public function edit(Supplier $supplier)
     {
+        $this->authorize('edit suppliers');
         return Inertia::render('Suppliers/Edit', [
             'supplier' => $supplier,
         ]);
@@ -63,6 +68,7 @@ class SupplierController extends Controller
      */
     public function update(UpdateSupplierRequest $request, Supplier $supplier)
     {
+        $this->authorize('edit suppliers');
         $supplier->update($request->validated());
         return redirect()->route('suppliers.index')->with('success', 'تم تعديل المورد بنجاح.');
     }
@@ -72,6 +78,7 @@ class SupplierController extends Controller
      */
     public function destroy(Supplier $supplier)
     {
+        $this->authorize('delete suppliers');
         // تنبيه: قبل الحذف، تحقق مما إذا كان المورد مرتبطاً بسجلات أخرى (مثل فواتير الشراء)
         // إذا كان مرتبطاً، قد يكون من الأفضل تغيير حالته إلى غير نشط بدلاً من الحذف.
         try {

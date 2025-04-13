@@ -17,6 +17,7 @@ class MedicineController extends Controller
      */
     public function index()
     {
+        $this->authorize('view medicines');
         $medicines = Medicine::with(['category', 'unit']) // تحميل العلاقات
         // --- إضافة حساب مجموع المخزون ---
         ->withSum('stockItems', 'quantity')
@@ -36,6 +37,7 @@ class MedicineController extends Controller
      */
     public function create()
     {
+        $this->authorize('create medicines');
         // --- جلب البيانات للقوائم المنسدلة ---
         $categories = MedicineCategory::orderBy('name')->get(['id', 'name']); // جلب ID والاسم فقط
         $units = MedicineUnit::orderBy('name')->get(['id', 'name']);
@@ -54,6 +56,7 @@ class MedicineController extends Controller
      */
     public function store(StoreMedicineRequest $request)
     {
+        $this->authorize('create medicines');
         // الحصول على البيانات التي تم التحقق منها فقط
         $validatedData = $request->validated();
 
@@ -66,6 +69,7 @@ class MedicineController extends Controller
      */
     public function show(Medicine $medicine)
     {
+        $this->authorize('view medicines');
         // قد نحتاج لهذه الصفحة لاحقاً لعرض تفاصيل الدواء والمخزون
         $medicine->load(['category', 'unit', 'stockItems.warehouse']); // تحميل كل العلاقات اللازمة
         return Inertia::render('Medicines/Show', [ // اسم مقترح للصفحة
@@ -78,6 +82,7 @@ class MedicineController extends Controller
      */
     public function edit(Medicine $medicine)
     {
+        $this->authorize('edit medicines');
         // --- جلب البيانات للقوائم المنسدلة ---
         $categories = MedicineCategory::orderBy('name')->get(['id', 'name']);
         $units = MedicineUnit::orderBy('name')->get(['id', 'name']);
@@ -97,6 +102,7 @@ class MedicineController extends Controller
      */
     public function update(UpdateMedicineRequest $request, Medicine $medicine) // <-- التغيير هنا
     {
+        $this->authorize('edit medicines');
         // التحقق من الصحة يتم الآن تلقائياً بواسطة UpdateMedicineRequest
         $validatedData = $request->validated();
 
@@ -110,6 +116,7 @@ class MedicineController extends Controller
      */
     public function destroy(Medicine $medicine)
     {
+        $this->authorize('delete medicines');
         // يجب إضافة منطق هنا للتحقق مما إذا كان يمكن حذف الدواء
         // مثلاً، هل لديه مخزون حالي؟ هل هو مرتبط بفواتير؟
         // إذا كان هناك مخزون، قد يكون من الأفضل تغيير حالته إلى غير نشط (is_active = false)

@@ -29,11 +29,29 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        return [
-            ...parent::share($request),
-            'auth' => [
-                'user' => $request->user(),
-            ],
-        ];
+        return array_merge(parent::share($request), [
+            // --- مشاركة بيانات المستخدم المسجل دخوله ---
+            'auth' => function () use ($request) {
+                return [
+                    'user' => $request->user() ? [
+                        'id' => $request->user()->id,
+                        'name' => $request->user()->name,
+                        'email' => $request->user()->email,
+                        // --- إضافة الأدوار والصلاحيات هنا ---
+                        'roles' => $request->user()->getRoleNames(), // مصفوفة بأسماء الأدوار
+                        'permissions' => $request->user()->getAllPermissions()->pluck('name'), // مصفوفة بأسماء كل الصلاحيات (المباشرة وعبر الأدوار)
+                        // ------------------------------------
+                    ] : null,
+                ];
+            },
+            // --- رسائل الحالة Flash Messages ---
+            'flash' => function () use ($request) {
+                return [
+                    'success' => $request->session()->get('success'),
+                    'error' => $request->session()->get('error'), // يمكنك استخدام error أيضاً
+                ];
+            },
+            // يمكنك إضافة بيانات مشتركة أخرى هنا
+        ]);
     }
 }

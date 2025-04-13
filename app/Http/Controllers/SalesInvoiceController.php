@@ -23,6 +23,7 @@ class SalesInvoiceController extends Controller
      */
     public function index()
     {
+        $this->authorize('view sales invoices');
         $salesInvoices = SalesInvoice::with(['warehouse', 'customer', 'creator'])
             ->latest('invoice_date')
             ->paginate(15);
@@ -36,6 +37,7 @@ class SalesInvoiceController extends Controller
      */
     public function create()
     {
+        $this->authorize('create sales invoice');
         $warehouses = Warehouse::where('is_active', true)->orderBy('name')->get(['id', 'name']);
          $customers = Customer::orderBy('name')->get(['id', 'name']); // لاحقاً
 
@@ -62,6 +64,7 @@ class SalesInvoiceController extends Controller
      */
     public function store(StoreSalesInvoiceRequest $request)
     {
+        $this->authorize('create sales invoice');
         $validatedData = $request->validated();
         $warehouseId = $validatedData['warehouse_id'];
         $invoiceItemsData = $validatedData['items'];
@@ -182,6 +185,7 @@ class SalesInvoiceController extends Controller
      */
     public function show(SalesInvoice $salesInvoice)
     {
+        $this->authorize('view sales invoices');
         // تحميل العلاقات اللازمة لعرض التفاصيل
         $salesInvoice->load([
             'warehouse',

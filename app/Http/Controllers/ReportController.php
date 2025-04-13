@@ -25,6 +25,8 @@ class ReportController extends Controller
      */
     public function currentStock(Request $request)
     {
+        $this->authorize('view inventory reports');
+
         // جلب الفلاتر من الطلب
         $filters = $request->only(['warehouse_id']);
 
@@ -87,6 +89,8 @@ class ReportController extends Controller
      */
     public function nearExpiryStock(Request $request)
     {
+        $this->authorize('view inventory reports');
+
         // القيم الافتراضية للفلاتر
         $defaultMonths = 3; // الافتراضي: عرض الأدوية التي تنتهي خلال 3 أشهر
         $today = Carbon::now()->startOfDay(); // تاريخ اليوم (بداية اليوم)
@@ -142,6 +146,8 @@ class ReportController extends Controller
      */
     public function expiredStock(Request $request)
     {
+        $this->authorize('view inventory reports');
+
         // تاريخ اليوم (نهاية اليوم ليشمل ما ينتهي اليوم)
         // بناءً على الوقت الحالي: 2025-04-11
         $today = Carbon::now()->endOfDay();
@@ -189,6 +195,8 @@ class ReportController extends Controller
      */
     public function lowStock(Request $request)
     {
+        $this->authorize('view inventory reports');
+
         // جلب الفلاتر من الطلب
         $filters = $request->only(['category_id']); // يمكنك إضافة فلاتر أخرى هنا
 
@@ -234,6 +242,7 @@ class ReportController extends Controller
      */
     public function stockLedger(Request $request)
     {
+        $this->authorize('view inventory reports');
         // --- جلب الفلاتر المحتملة أولاً ---
         $medicineId = $request->input('medicine_id');
         $startDateStr = $request->input('start_date');
@@ -387,6 +396,7 @@ class ReportController extends Controller
      */
     public function salesSummaryByMedicine(Request $request)
     {
+        $this->authorize('view sales reports');
         // القيم الافتراضية للتواريخ (الشهر الحالي)
         $today = Carbon::now();
         $defaultStartDate = $today->copy()->startOfMonth()->toDateString();

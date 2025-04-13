@@ -23,6 +23,7 @@ class SalesReturnController extends Controller
      */
     public function index()
     {
+        $this->authorize('view sales returns');
         $salesReturns = SalesReturn::with([
             'original_sales_invoice' => function ($query) {
                  $query->with('customer'); // قم بتفعيل هذا السطر عند إنشاء وحدة العملاء والعلاقة
@@ -44,6 +45,7 @@ class SalesReturnController extends Controller
      */
     public function create()
     {
+        $this->authorize('create sales return');
         $warehouses = Warehouse::where('is_active', true)->orderBy('name')->get(['id', 'name']);
          $customers = Customer::orderBy('name')->get(['id', 'name']);
 
@@ -59,6 +61,7 @@ class SalesReturnController extends Controller
      */
     public function store(StoreSalesReturnRequest $request)
     {
+        $this->authorize('create sales return');
         $validatedData = $request->validated();
         $warehouseId = $validatedData['warehouse_id']; // المخزن الذي يتم الإرجاع إليه
         $returnItemsData = $validatedData['items'];
@@ -135,6 +138,7 @@ class SalesReturnController extends Controller
      */
     public function show(SalesReturn $salesReturn)
     {
+        $this->authorize('view sales returns');
         $salesReturn->load([
             'original_sales_invoice', 'warehouse', 'customer', 'creator',
             'items.medicine', // بيانات الدواء للبند المرتجع

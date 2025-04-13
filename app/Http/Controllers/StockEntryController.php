@@ -23,6 +23,7 @@ class StockEntryController extends Controller
      */
     public function index()
     {
+        $this->authorize('view stock entries');
         $stockEntries = StockEntry::with(['supplier', 'warehouse', 'creator']) // تحميل العلاقات
         ->withCount('items') // <-- إضافة عدد البنود بكفاءة
         ->latest() // الترتيب حسب تاريخ الإدخال الأحدث
@@ -40,6 +41,7 @@ class StockEntryController extends Controller
      */
     public function create()
     {
+        $this->authorize('create stock entry');
         // جلب البيانات للقوائم المنسدلة
         $suppliers = Supplier::where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $warehouses = Warehouse::where('is_active', true)->orderBy('name')->get(['id', 'name']);
@@ -58,6 +60,7 @@ class StockEntryController extends Controller
      */
     public function store(StoreStockEntryRequest $request)
     {
+        $this->authorize('create stock entry');
         $validatedData = $request->validated();
 
         // --- بداية Transaction ---
@@ -154,6 +157,7 @@ class StockEntryController extends Controller
      */
     public function show(StockEntry $stockEntry)
     {
+        $this->authorize('view stock entries');
         // تحميل البنود مع بيانات الدواء المرتبط بها
         $stockEntry->load(['supplier', 'warehouse', 'creator', 'items.medicine']);
         return Inertia::render('StockEntries/Show', [
@@ -186,7 +190,7 @@ class StockEntryController extends Controller
     public function destroy(StockEntry $stockEntry)
     {
         // يمكنك إضافة منطق للحذف الناعم (Soft Delete) للسجل الرئيسي إذا أردت
-        return redirect()->route('stock-entries.index')->withErrors(['general' => 'حذف إدخالات المخزون غير مسموح به حالياً.']);
-        // abort(403, 'Deleting stock entries is not allowed.');
+//        return redirect()->route('stock-entries.index')->withErrors(['general' => 'حذف إدخالات المخزون غير مسموح به حالياً.']);
+         abort(403, 'Deleting stock entries is not allowed.');
     }
 }

@@ -16,6 +16,7 @@ class WarehouseController extends Controller
      */
     public function index()
     {
+        $this->authorize('view warehouses');
         $warehouses = Warehouse::latest()->paginate(10);
         return Inertia::render('Warehouses/Index', [
             'warehouses' => $warehouses,
@@ -27,6 +28,7 @@ class WarehouseController extends Controller
      */
     public function create()
     {
+        $this->authorize('create warehouses');
         return Inertia::render('Warehouses/Create');
     }
 
@@ -35,6 +37,7 @@ class WarehouseController extends Controller
      */
     public function store(StoreWarehouseRequest $request)
     {
+        $this->authorize('create warehouses');
         Warehouse::create($request->validated());
         return redirect()->route('warehouses.index')->with('success', 'تمت إضافة المخزن بنجاح.');
     }
@@ -44,6 +47,7 @@ class WarehouseController extends Controller
      */
     public function show(Warehouse $warehouse)
     {
+        $this->authorize('view warehouses');
         return redirect()->route('warehouses.edit', $warehouse);
     }
 
@@ -52,6 +56,7 @@ class WarehouseController extends Controller
      */
     public function edit(Warehouse $warehouse)
     {
+        $this->authorize('edit warehouses');
         return Inertia::render('Warehouses/Edit', [
             'warehouse' => $warehouse,
         ]);
@@ -62,6 +67,7 @@ class WarehouseController extends Controller
      */
     public function update(UpdateWarehouseRequest $request, Warehouse $warehouse)
     {
+        $this->authorize('edit warehouses');
         // --- التحقق قبل التعطيل ---
         // إذا كان يتم محاولة تعطيل المخزن وكان يحتوي على مخزون، قد نرغب في منع ذلك
         // أو السماح به مع تحذير. حالياً سنسمح به.
@@ -80,6 +86,7 @@ class WarehouseController extends Controller
      */
     public function destroy(Warehouse $warehouse)
     {
+        $this->authorize('view warehouses');
         // التحقق من وجود بنود مخزون مرتبطة بهذا المخزن
         // نفترض وجود علاقة stockItems في نموذج Warehouse
         // يجب التأكد من تعريفها: public function stockItems() { return $this->hasMany(MedicineStockItem::class); }

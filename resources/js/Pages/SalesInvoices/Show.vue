@@ -29,10 +29,10 @@ const formatCurrency = (amount) => {
 
 // --- دالة مساعدة لعرض التشغيلة/الانتهاء من StockItem ---
 const getBatchInfo = (item) => {
-  if (!item.medicineStockItem) return { batch: '-', expiry: '-' };
+  if (!item.medicine_stock_item) return { batch: '-', expiry: '-' };
   return {
-    batch: item.medicineStockItem.batch_number ?? '-',
-    expiry: formatDate(item.medicineStockItem.expiry_date),
+    batch: item.medicine_stock_item.batch_number ?? '-',
+    expiry: formatDate(item.medicine_stock_item.expiry_date),
   };
 };
 

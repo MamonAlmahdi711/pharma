@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\MedicineController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -30,7 +31,7 @@ Route::get('/', function () {
 //    return Inertia::render('Dashboard');
 //})->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'index']) // <-- يشير للمتحكم الجديد
+Route::get('/', [App\Http\Controllers\DashboardController::class, 'index']) // <-- يشير للمتحكم الجديد
 ->middleware(['auth', 'verified'])->name('dashboard');
 Route::middleware('auth')->group(function () {
     Route::resource('users', App\Http\Controllers\UserController::class);
@@ -71,4 +72,9 @@ Route::get('/api/sales-invoices-by-number/{invoice_number}/items-for-return', [A
 ->where('invoice_number', '[a-zA-Z0-9\-]+') // <-- قيد للتأكد أن الرقم يحتوي على أحرف وأرقام وشرطة فقط
 ->middleware('auth'); // تأكد من حماية الـ API
 
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/api/user/notifications', [NotificationController::class, 'index'])->name('api.notifications.index');
+    Route::post('/api/user/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('api.notifications.read');
+    Route::post('/api/user/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('api.notifications.readall');
+});
 require __DIR__.'/auth.php';

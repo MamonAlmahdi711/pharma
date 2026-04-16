@@ -40,6 +40,8 @@ class HandleInertiaRequests extends Middleware
                         // --- إضافة الأدوار والصلاحيات هنا ---
                         'roles' => $request->user()->getRoleNames(), // مصفوفة بأسماء الأدوار
                         'permissions' => $request->user()->getAllPermissions()->pluck('name'), // مصفوفة بأسماء كل الصلاحيات (المباشرة وعبر الأدوار)
+                        // --- إضافة عدد الإشعارات غير المقروءة ---
+                        'unreadNotificationsCount' => $request->user()->unreadNotifications()->count(),
                         // ------------------------------------
                     ] : null,
                 ];

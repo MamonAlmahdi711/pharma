@@ -118,7 +118,7 @@ const stockStatusChartOptions = computed(() => ({
   <AuthenticatedLayout>
     <template #header>
       <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-        لوحة التحكم الرئيسية
+       لوحة التحكم الرئيسية
       </h2>
     </template>
     <h2 class="font-semibold text-xl text-gray-800 leading-tight">

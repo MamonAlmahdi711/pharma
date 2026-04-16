@@ -13,8 +13,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-//            MedicineUnitSeeder::class,
+            MedicineUnitSeeder::class,
             MedicineCategorySeeder::class,
+            MedicinesTableSeeder::class,
+            RolesAndPermissionsSeeder::class
         ]);
         // \App\Models\User::factory(10)->create();
 

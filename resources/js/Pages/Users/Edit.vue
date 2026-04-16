@@ -109,7 +109,7 @@ const submit = () => {
                         :value="role.name"
                         :id="'role-' + role.id"
                         />
-                        <span class="text-sm" :for="'role-' + role.id">{{ role.name }}</span>
+                        <span class="text-sm" :for="'role-' + role.id">{{ role.name === 'Admin' ? 'مدير النظام' : role.name === 'Pharmacist' ? 'موظف' : 'أمين مخازن'}}</span>
                       </label>
                     </div>
                   </div>
